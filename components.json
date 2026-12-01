@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "app/ui/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "#app/ui",
+    "ui": "#app/ui",
+    "utils": "#app/ui/utils",
+    "lib": "#app/lib",
+    "hooks": "#app/hooks"
+  },
+  "registries": {
+    "@shadcn-remix": "https://www.shadcn-remix.com/r/{name}.json"
+  }
+}
