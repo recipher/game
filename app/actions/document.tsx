@@ -4,7 +4,8 @@ import { ImportMap } from 'remix/component/server'
 
 import { assets, scriptEntry } from '../assets.ts'
 
-const globalStylesHref = await assets.getHref('app/ui/globals.css')
+// Compiled from app/ui/globals.css by the Tailwind CLI (`npm run css:build`).
+const globalStylesHref = await assets.getHref('app/styles/globals.css')
 
 export interface DocumentProps {
   children?: RemixNode

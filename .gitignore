@@ -1,5 +1,6 @@
 node_modules/
 db/*.sqlite
 tmp/
+app/styles/
 .DS_Store
 .claude/settings.local.json

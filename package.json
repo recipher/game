@@ -6,9 +6,17 @@
     "#app/*": "./app/*"
   },
   "scripts": {
-    "dev": "NODE_ENV=development node --watch --import remix/node-tsx server.ts",
-    "hmr": "NODE_ENV=development node hmr.ts",
+    "css:build": "tailwindcss -i app/ui/globals.css -o app/styles/globals.css",
+    "css:watch": "tailwindcss -i app/ui/globals.css -o app/styles/globals.css --watch",
+    "predev": "npm run css:build",
+    "dev": "concurrently -k -n css,server -c cyan,magenta \"npm:css:watch\" \"npm:dev:server\"",
+    "dev:server": "NODE_ENV=development node --watch --import remix/node-tsx server.ts",
+    "prehmr": "npm run css:build",
+    "hmr": "concurrently -k -n css,hmr -c cyan,magenta \"npm:css:watch\" \"npm:hmr:server\"",
+    "hmr:server": "NODE_ENV=development node hmr.ts",
+    "prestart": "npm run css:build",
     "start": "NODE_ENV=production node --import remix/node-tsx server.ts",
+    "pretest": "npm run css:build",
     "test": "NODE_ENV=test remix test",
     "typecheck": "tsc --noEmit"
   },
@@ -20,7 +28,10 @@
     "remix": "^3.3.0"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "@types/node": "latest",
+    "concurrently": "^10.0.7",
+    "tailwindcss": "^4.3.5",
     "typescript": "latest"
   }
 }

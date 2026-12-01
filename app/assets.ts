@@ -11,7 +11,7 @@ export const assets = createAssetServer({
   basePath: '/assets',
   rootDir,
 
-  allowFiles: ['app/routes.ts', 'app/**/public/**', 'app/ui/**'],
+  allowFiles: ['app/routes.ts', 'app/**/public/**', 'app/ui/**', 'app/styles/**'],
   allowPackages: ['remix', '@remix-run/ui'],
   denyFiles: ['app/**/*.test.*'],
   sourceMaps: isDevelopment ? 'external' : undefined,

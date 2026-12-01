@@ -15,6 +15,12 @@ npm run typecheck
 
 Use `npm run hmr` for live server and browser updates; `npm run dev` only watches and restarts the server. `npm run start` runs in production mode without a separate build step.
 
+## Styling
+
+- Tailwind CSS v4 compiles `app/ui/globals.css` (source: theme tokens, `@theme inline`, shadcn base styles) into the gitignored `app/styles/globals.css`, which `app/actions/document.tsx` links. `dev`, `hmr`, `start` and `test` build it first; `dev`/`hmr` also run `tailwindcss --watch`. Never edit `app/styles/` by hand.
+- Cascade layers are `theme, base, components, rmx, utilities`: `css(...)` mixins from `remix/component` (layer `rmx`) beat Tailwind's preflight, and Tailwind `class` utilities beat component styles.
+- shadcn components come from https://www.shadcn-remix.com via `npx shadcn@latest add https://www.shadcn-remix.com/r/<name>.json` and land in `app/ui/`. Import them with relative paths (`../../ui/button.tsx`); `#app/*` imports with `.tsx` extensions fail typecheck (TS2877).
+
 ## Building Features
 
 Refer to ./.agents/skills/remix/SKILL.md for the Remix mental model and how to find guides and API READMEs through `node_modules/remix/INDEX.md`.
