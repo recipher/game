@@ -1,8 +1,9 @@
 import type { Handle, RemixNode } from 'remix/component'
-import { css } from 'remix/component'
+import { css, unsafeHTML } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { assets, scriptEntry } from '../assets.ts'
+import { themeScript } from './public/theme.ts'
 
 // Compiled from app/ui/globals.css by the Tailwind CLI (`npm run css:build`).
 const globalStylesHref = await assets.getHref('app/styles/globals.css')
@@ -24,6 +25,7 @@ export function Document(handle: Handle<DocumentProps>) {
       <html lang="en">
         <head>
           <link rel="stylesheet" href={globalStylesHref} />
+          <script innerHTML={unsafeHTML(themeScript)} />
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="color-scheme" content="light dark" />

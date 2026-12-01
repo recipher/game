@@ -2,6 +2,7 @@ import type { Handle, RemixNode } from 'remix/component'
 
 import { routes } from '../routes.ts'
 import { Document } from './document.tsx'
+import { ThemeToggle } from './public/theme-toggle.tsx'
 
 export interface LayoutProps {
   /** Main column content. */
@@ -23,10 +24,11 @@ export function Layout(handle: Handle<LayoutProps>) {
       <Document title={title}>
         <div class="flex min-h-dvh flex-col">
           <header class="border-b">
-            <div class="mx-auto flex h-14 max-w-5xl items-center px-4">
+            <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
               <a href={routes.home.href()} class="font-semibold tracking-tight">
                 Game
               </a>
+              <ThemeToggle />
             </div>
           </header>
 
