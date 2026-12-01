@@ -1,6 +1,6 @@
 # Game Agent Guide
 
-This app was scaffolded with `remix new`. Use these conventions when continuing to build it out.
+This Remix 3 app was scaffolded with `remix new`. Use these conventions when continuing to build it out.
 
 ## Commands
 
@@ -13,26 +13,30 @@ npm test
 npm run typecheck
 ```
 
-Use `npm run hmr` for live server and browser updates; `npm run dev` only watches and restarts the server. `npm run start` runs in production mode without a separate build step.
-
-## Styling
-
-- Tailwind CSS v4 compiles `app/ui/globals.css` (source: theme tokens, `@theme inline`, shadcn base styles) into the gitignored `app/styles/globals.css`, which `app/actions/document.tsx` links. `dev`, `hmr`, `start` and `test` build it first; `dev`/`hmr` also run `tailwindcss --watch`. Never edit `app/styles/` by hand.
-- Cascade layers are `theme, base, components, rmx, utilities`: `css(...)` mixins from `remix/component` (layer `rmx`) beat Tailwind's preflight, and Tailwind `class` utilities beat component styles.
-- shadcn components come from https://www.shadcn-remix.com via `npx shadcn@latest add https://www.shadcn-remix.com/r/<name>.json` and land in `app/ui/`. Import them with relative paths (`../../ui/button.tsx`); `#app/*` imports with `.tsx` extensions fail typecheck (TS2877).
+Use `npm run hmr` for live server and browser updates; `npm run dev` only watches and restarts the server. Both also run the Tailwind watcher. `dev`, `hmr`, `start` and `test` compile the CSS first, so `npm run start` still needs no separate build step.
 
 ## Building Features
 
 Refer to ./.agents/skills/remix/SKILL.md for the Remix mental model and how to find guides and API READMEs through `node_modules/remix/INDEX.md`.
 
-## Starter Layout
+## App Layout
 
 - `app/routes.ts` defines the shared route contract used by server and browser modules for type-safe hrefs
 - `app/router.ts` wires routes to controllers and installs the standard Remix component renderer used by actions
 - Put top-level route actions in `app/actions/controller.tsx`; add `app/actions/<route-key>/controller.tsx` for nested route maps. `app/actions/controller.test.ts` is the root controller's router smoke test
-- `app/actions/home-page.tsx` and `app/actions/document.tsx` render the route-owned starter UI
-- `app/actions/public/` contains the browser runtime entry and interactive prompt button
-- `app/assets.ts` owns the server-side asset pipeline used by the asset route and render middleware
+- `app/actions/document.tsx` is the HTML shell: global stylesheet (first in `<head>`, so its layer order wins), theme script, import map
+- `app/actions/layout.tsx` is the page shell: header (with the theme toggle), a two-column body taking `children` (main) and `aside`, and a footer held at the bottom of the viewport. Pages render inside `<Layout>`, as `app/actions/home-page.tsx` does
+- `app/actions/public/` holds browser code: `entry.ts` (runtime entry) and `clientEntry(...)` islands such as `theme-toggle.tsx`. Interactive components hydrate only inside a `clientEntry` boundary
+- `app/ui/` holds shadcn components and `globals.css`
+- `app/assets.ts` owns the server-side asset pipeline used by the asset route and render middleware. Its `allowFiles` decides what the browser may load: every module a browser module imports must match it (`app/routes.ts`, `app/**/public/**`, `app/ui/**`), or the page fails with `IMPORT_NOT_ALLOWED`. Put code shared with the browser under `public/` or `app/ui/`
 - Root `public/` contains static files served unchanged from the app root
 
-This starter intentionally begins small; add directories like `app/data/`, `app/middleware/`, `app/ui/`, and `test/` only when you need them.
+Add directories like `app/data/`, `app/middleware/` and `test/` only when you need them.
+
+## Styling
+
+- Style with Tailwind classes on the shadcn tokens (`bg-background`, `text-muted-foreground`, `border`, `rounded-lg`), so both themes work without extra rules.
+- Tailwind CSS v4 compiles `app/ui/globals.css` (theme tokens, `@theme inline`, shadcn base styles) into the gitignored `app/styles/globals.css`, which `document.tsx` links. Edit the source; `app/styles/` is build output.
+- Cascade layers are `theme, base, components, rmx, utilities`: `css(...)` mixins from `remix/component` (layer `rmx`) beat Tailwind's preflight, and Tailwind `class` utilities beat component styles.
+- Dark mode is `<html class="dark">`, set before first paint by `themeScript` in `app/actions/public/theme.ts` from the stored choice (`localStorage` key `theme`) or the system preference. Target it with the `dark:` variant; give `.dark` values for any new token in `globals.css`.
+- Add shadcn components with `npx shadcn@latest add https://www.shadcn-remix.com/r/<name>.json`; they land in `app/ui/`. Import them with relative paths (`../../ui/button.tsx`): `#app/*` imports with `.tsx` extensions fail typecheck (TS2877).
