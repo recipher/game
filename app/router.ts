@@ -1,4 +1,5 @@
 import { createRouter, type RouterContext } from 'remix/router'
+import { asyncContext } from 'remix/middleware/async-context'
 import { render } from 'remix/middleware/render'
 import { staticFiles } from 'remix/middleware/static'
 
@@ -7,7 +8,8 @@ import { assets } from './assets.ts'
 import { routes } from './routes.ts'
 
 export const router = createRouter({
-  middleware: [staticFiles('./public', { index: false }), render({ assets })],
+  // PROTOTYPE: asyncContext lets fonts.prototype.tsx read ?font= during render
+  middleware: [staticFiles('./public', { index: false }), asyncContext(), render({ assets })],
 })
 
 export type AppContext = RouterContext<typeof router>

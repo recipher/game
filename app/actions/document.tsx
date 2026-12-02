@@ -3,6 +3,7 @@ import { css, unsafeHTML } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { assets, scriptEntry } from '../assets.ts'
+import { FontPrototypeHead, FontPrototypeSwitcher } from './fonts.prototype.tsx' // PROTOTYPE
 import { themeScript } from './public/theme.ts'
 
 // Compiled from app/ui/globals.css by the Tailwind CLI (`npm run css:build`).
@@ -30,15 +31,26 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="color-scheme" content="light dark" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+          <link
+            rel="preload"
+            href="/fonts/geist-mono/GeistMono-Variable.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
           <title>{title}</title>
           {head}
+          <FontPrototypeHead />
           <ImportMap value={importMap} />
           {preloads.map((preloadHref) => (
             <link key={preloadHref} rel="modulepreload" href={preloadHref} />
           ))}
           <script type="module" src={href}></script>
         </head>
-        <body mix={css({ margin: 0 })}>{children}</body>
+        <body mix={css({ margin: 0 })}>
+          {children}
+          <FontPrototypeSwitcher />
+        </body>
       </html>
     )
   }

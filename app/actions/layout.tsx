@@ -2,46 +2,77 @@ import type { Handle, RemixNode } from 'remix/component'
 
 import { routes } from '../routes.ts'
 import { Document } from './document.tsx'
+import { withFontParam } from './fonts.prototype.tsx' // PROTOTYPE
 import { ThemeToggle } from './public/theme-toggle.tsx'
 
+/** Screens in the navigation, in order. `home` is the play screen. */
+const SCREENS = [
+  { key: 'home', label: 'play' },
+  { key: 'map', label: 'map' },
+  { key: 'inventory', label: 'inventory' },
+  { key: 'journal', label: 'journal' },
+  { key: 'settings', label: 'settings' },
+] as const
+
+export type Screen = (typeof SCREENS)[number]['key']
+
 export interface LayoutProps {
-  /** Main column content. */
+  /** The screen being shown; highlighted in the navigation. */
+  screen: Screen
+  /** Main pane content. */
   children?: RemixNode
-  /** Side column content. Stacks below the main column on small screens. */
+  /** Inspector pane content, always visible beside the main pane. Stacks below it on small screens. */
   aside?: RemixNode
+  /** Pinned to the bottom of the main pane, e.g. a command prompt. */
+  prompt?: RemixNode
   title?: string
 }
 
 /**
- * Page shell: header, a two-column body, and a footer that sits at the bottom of the viewport
- * even when the content is short.
+ * Page shell: a three-pane console. A header bar spans the top; below it the navigation sits on the
+ * left, the main pane (with an optional prompt pinned to its bottom) in the centre and the
+ * inspector on the right. On small screens the panes stack and the navigation runs across the top.
  */
 export function Layout(handle: Handle<LayoutProps>) {
   return () => {
-    let { children, aside, title } = handle.props
+    let { screen, children, aside, prompt, title } = handle.props
+    let active = SCREENS.find((s) => s.key === screen) ?? SCREENS[0]
 
     return (
       <Document title={title}>
-        <div class="flex min-h-dvh flex-col">
-          <header class="border-b">
-            <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-              <a href={routes.home.href()} class="font-semibold tracking-tight">
-                Game
-              </a>
-              <ThemeToggle />
-            </div>
+        <div class="flex min-h-dvh flex-col font-mono md:grid md:h-dvh md:grid-cols-[10rem_1fr_14rem] md:grid-rows-[auto_1fr]">
+          <header class="flex items-center justify-between border-b px-3 py-1 text-xs md:col-span-3">
+            <a href={withFontParam(routes.home.href())}>
+              game://<span class="text-muted-foreground">{active.label}</span>
+            </a>
+            <ThemeToggle />
           </header>
 
-          <div class="mx-auto grid w-full max-w-5xl flex-1 gap-6 px-4 py-6 md:grid-cols-[1fr_16rem]">
-            <main>{children}</main>
-            <aside>{aside}</aside>
+          <nav class="flex gap-1 overflow-x-auto border-b p-2 text-sm md:flex-col md:gap-0 md:border-r md:border-b-0">
+            {SCREENS.map((s) => (
+              <a
+                key={s.key}
+                href={withFontParam(routes[s.key].href())}
+                aria-current={s.key === active.key ? 'page' : undefined}
+                class={
+                  'px-2 py-0.5 whitespace-pre ' +
+                  (s.key === active.key ? 'bg-foreground text-background' : 'hover:bg-muted')
+                }
+              >
+                {s.key === active.key ? '> ' : '  '}
+                {s.label}
+              </a>
+            ))}
+          </nav>
+
+          <div class="flex min-h-0 flex-1 flex-col">
+            <main class="flex-1 overflow-auto p-4">{children}</main>
+            {prompt && <div class="border-t px-3 py-2 text-sm">{prompt}</div>}
           </div>
 
-          <footer class="border-t">
-            <div class="mx-auto max-w-5xl px-4 py-4 text-sm text-muted-foreground">
-              Built with Remix
-            </div>
-          </footer>
+          <aside class="border-t p-3 text-xs md:overflow-auto md:border-t-0 md:border-l">
+            {aside}
+          </aside>
         </div>
       </Document>
     )

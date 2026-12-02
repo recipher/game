@@ -4,14 +4,25 @@ import { Layout } from './layout.tsx'
 export function HomePage() {
   return () => (
     <Layout
+      screen="home"
       aside={
-        <section class="rounded-lg border bg-card p-4 text-card-foreground">
-          <h2 class="mb-2 text-sm font-medium">Inventory</h2>
-          <ul class="space-y-1 text-sm text-muted-foreground">
-            <li>A brass lantern</li>
-            <li>A folded map</li>
+        <section>
+          <h2 class="mb-1 text-muted-foreground">inventory</h2>
+          <ul>
+            <li>· A brass lantern</li>
+            <li>· A folded map</li>
           </ul>
         </section>
+      }
+      prompt={
+        <label class="flex items-center gap-2">
+          <span class="text-muted-foreground">&gt;</span>
+          <input
+            class="flex-1 bg-transparent outline-none"
+            aria-label="Command"
+            placeholder="type a command, e.g. climb stair"
+          />
+        </label>
       }
     >
       <section class="space-y-4">
@@ -20,7 +31,7 @@ export function HomePage() {
           You stand at the foot of a crumbling lighthouse. Waves break on the rocks below, and a
           narrow stair winds up into the dark.
         </p>
-        <Button>Begin</Button>
+        <Button variant='outline'>Begin</Button>
       </section>
     </Layout>
   )
