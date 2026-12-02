@@ -30,6 +30,13 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="color-scheme" content="light dark" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+          <link
+            rel="preload"
+            href="/fonts/inter/InterVariable.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
           <title>{title}</title>
           {head}
           <ImportMap value={importMap} />
